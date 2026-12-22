@@ -33,7 +33,7 @@ Actions :
 |---|---|
 | `on` (défaut) | démarre AnyDesk s'il ne tourne pas, attend qu'il soit en ligne, affiche l'ID |
 | `new-password` | comme `on`, et définit en plus un mot de passe aléatoire neuf pour l'accès sans surveillance (droits admin requis) |
-| `off` | change le mot de passe si possible (l'ancien ne marche plus), puis ferme AnyDesk |
+| `off` | change le mot de passe si possible (l'ancien ne marche plus), puis ferme AnyDesk. Sous Windows avec AnyDesk installé, ferme seulement la fenêtre et laisse le service tourner (`STATUS=window_closed`) : dis-lui que le PC reste joignable avec son mot de passe d'accès sans surveillance |
 | `status` | affiche l'ID et l'état en ligne/hors ligne, sans rien changer |
 
 Le script n'est pas interactif et se termine tout seul. Il affiche des lignes `CLE=valeur` :

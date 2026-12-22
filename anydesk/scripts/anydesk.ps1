@@ -82,11 +82,28 @@ if ($Action -eq 'off') {
     } else {
         Write-Output 'NOTE=Pas admin: mot de passe non change.'
     }
+    # Never stop the AnyDesk service: restarting it needs a UAC prompt that nobody
+    # can accept remotely. Only close the AnyDesk windows of the user session.
+    $svcInfo = Get-CimInstance Win32_Service -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like 'AnyDesk*' } | Select-Object -First 1
+    if ($svcInfo) {
+        $svcPid = [int]$svcInfo.ProcessId
+        Get-Process -Name 'AnyDesk*' -ErrorAction SilentlyContinue |
+            Where-Object { $_.SessionId -ne 0 -and $_.Id -ne $svcPid } |
+            Stop-Process -Force -ErrorAction SilentlyContinue
+        Write-Output 'STATUS=window_closed'
+        if ($svcInfo.State -eq 'Running') {
+            Write-Output 'NOTE=Fenetre AnyDesk fermee. Le service reste actif: le PC reste joignable avec le mot de passe d''acces sans surveillance, et /anydesk on marchera sans demande admin.'
+        } else {
+            Write-Output "NOTE=Fenetre AnyDesk fermee. Le service est deja arrete ($($svcInfo.State))."
+        }
+        exit 0
+    }
+    # Portable AnyDesk (no service): closing the processes closes access.
     Get-Process -Name 'AnyDesk*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Seconds 2
     if (Get-Process -Name 'AnyDesk*' -ErrorAction SilentlyContinue) {
         Write-Output 'STATUS=still_running'
-        Write-Output 'NOTE=Le service AnyDesk (installe) redemarre le processus; il faut les droits admin pour l''arreter.'
     } else {
         Write-Output 'STATUS=stopped'
     }

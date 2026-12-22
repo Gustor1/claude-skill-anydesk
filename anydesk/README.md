@@ -32,7 +32,7 @@ Teste une fois depuis ton tel pendant que tu es à côté du PC.
 | `/anydesk` | démarre AnyDesk et te donne l'ID |
 | `/anydesk new-password` | idem, avec un mot de passe aléatoire neuf (admin requis) |
 | `/anydesk status` | ID et état en ligne, sans rien changer |
-| `/anydesk off` | change le mot de passe si possible et ferme AnyDesk |
+| `/anydesk off` | change le mot de passe si possible et ferme AnyDesk (sous Windows, version installée : ferme la fenêtre mais laisse le service tourner, pour que `/anydesk` marche ensuite sans demande admin) |
 
 ### Mot de passe neuf à chaque fois (optionnel)
 
