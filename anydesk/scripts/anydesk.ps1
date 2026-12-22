@@ -93,6 +93,27 @@ if ($Action -eq 'off') {
     exit 0
 }
 
+# Installed AnyDesk runs as a Windows service. If that service is stopped, launching
+# AnyDesk.exe pops a UAC prompt that nobody can accept remotely: report it instead.
+$svc = Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'AnyDesk*' } | Select-Object -First 1
+if ($svc -and $svc.Status -ne 'Running') {
+    if ($Action -ne 'status' -and (Test-Admin)) {
+        try {
+            Start-Service -Name $svc.Name -ErrorAction Stop
+            Write-Output 'NOTE=Service AnyDesk redemarre.'
+        } catch {
+            Write-Output "NOTE=Echec du demarrage du service: $($_.Exception.Message)"
+        }
+        $svc.Refresh()
+    }
+    if ($svc.Status -ne 'Running') {
+        Write-Output 'STATUS=service_stopped'
+        Write-Output 'ERROR=service_stopped'
+        Write-Output "NOTE=Le service $($svc.Name) est arrete. Le redemarrer demande les droits admin: Claude Code lance en administrateur, ou quelqu'un devant le PC."
+        exit 1
+    }
+}
+
 if ($Action -ne 'status') {
     if (-not (Get-Process -Name 'AnyDesk*' -ErrorAction SilentlyContinue)) {
         Start-Process -FilePath $script:Exe | Out-Null

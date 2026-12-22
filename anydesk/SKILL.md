@@ -65,4 +65,9 @@ Si ça marche, réponds par exemple :
   l'ID et rappelle-lui son mot de passe habituel.
 - `STATUS=offline` : AnyDesk n'est pas joignable (réseau, ou service arrêté). Relance une fois
   avec `on`, puis signale le problème.
+- `ERROR=service_stopped` (Windows) : le service AnyDesk est arrêté et le script n'a pas pu
+  le redémarrer (pas de droits admin). Ne relance pas `on` en boucle : explique-lui qu'il faut
+  relancer Claude Code en administrateur, ou que quelqu'un devant le PC ouvre AnyDesk et
+  accepte la demande admin. Pour l'éviter : ne jamais « Quitter » AnyDesk depuis l'icône
+  près de l'horloge (fermer la fenêtre suffit).
 - Ne touche à aucun autre réglage d'AnyDesk, et n'éteins ni ne redémarre le PC.
